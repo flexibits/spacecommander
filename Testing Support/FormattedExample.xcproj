@@ -1,0 +1,32 @@
+{
+  "organization": "Flexibits Inc.",
+  "default-configuration": "Release",
+  "configurations": [
+    "Release",
+    "Debug",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "Base",
+      "en",
+    ],
+  },
+  "files": [
+    { "kind": "group", "name": "Products" },
+    { "path": "main.m", "target-membership": [ "Example/compile-sources" ] },
+    { "path": "Assets.xcassets", "target-membership": [ "Example/resources" ] },
+  ],
+  "targets": [
+    {
+      "name": "Example",
+      "id": "0123456789ABCDEF01234567",
+      "product": "Products/Example.app",
+      "product-type": "application",
+      "build-phases": [
+        "compile-sources",
+        "resources",
+      ],
+    },
+  ],
+}

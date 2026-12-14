@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ~/.git_template.local/hooks/pre-commit
 # format-objc-hook
-# pre-commit hook to check if any unformatted Objective-C files would be committed. Fails the check if so, and provides instructions.
+# pre-commit hook to check if any unformatted Objective-C, Swift or Xcode project.xcproj files would be committed. Fails the check if so, and provides instructions.
 #
 # Copyright 2015 Square, Inc
 
@@ -14,7 +14,8 @@ source "$DIR"/lib/common-lib.sh
 [ -e ".clang-format" ] || exit 0
 
 objc_files=$(objc_files_to_format "$1")
-[ -z "$objc_files" ] && exit 0
+xcproj_files=$(xcproj_files_to_format "$1")
+[ -z "$objc_files" ] && [ -z "$xcproj_files" ] && exit 0
 
 function format_objc() {
   success=0
@@ -25,6 +26,15 @@ function format_objc() {
       fi
       # This is what the dev can run to fixup an individual file
       echo "\"$DIR\"/format-objc-file.sh '$file' && git add '$file';"
+      success=1
+    fi
+  done
+  for file in $xcproj_files; do
+    if ! "$DIR"/format-xcproj-file.sh --dry-run "$file" | cmp -s "$file" -; then
+      if [ $success -eq 0 ]; then
+        echo -e "🚸 Format and stage individual files:"
+      fi
+      echo "\"$DIR\"/format-xcproj-file.sh '$file' && git add '$file';"
       success=1
     fi
   done
