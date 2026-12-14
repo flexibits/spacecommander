@@ -42,3 +42,23 @@ function all_valid_objc_files_in_repo() {
 	directories_to_ignore
 	echo "$files" | grep -v 'Pods/' | grep -v 'Carthage/' >&1
 }
+
+# Returns a list of Xcode project.xcproj files to format, the same way objc_files_to_format does for source files.
+# No parameters: return staged project files only
+# Optional parameter: a git SHA. Returns a list of all project files which have changed since that SHA
+function xcproj_files_to_format() {
+	optional_base_sha="$1"
+	directories_to_check
+	# optional_base_sha is intentionally unescaped so that it will not appear as empty quotes.
+	files=$(git diff --cached --name-only $optional_base_sha --diff-filter=ACM -- $locations_to_diff | grep -e '\.xcodeproj/project\.xcproj$')
+	directories_to_ignore
+	echo "$files" | grep -v 'Pods/' | grep -v 'Carthage/' >&1
+}
+
+# Returns a list of all Xcode project.xcproj files in the git repository, the same way all_valid_objc_files_in_repo does for source files.
+function all_valid_xcproj_files_in_repo() {
+	directories_to_check
+	files=$(git ls-tree --name-only --full-tree -r HEAD -- $locations_to_diff | grep -e '\.xcodeproj/project\.xcproj$')
+	directories_to_ignore
+	echo "$files" | grep -v 'Pods/' | grep -v 'Carthage/' >&1
+}

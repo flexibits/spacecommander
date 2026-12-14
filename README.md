@@ -57,6 +57,11 @@ To modify the formatting output, edit the following:
 
 Add `#pragma Formatter Exempt` or `// MARK: Formatter Exempt` as the first line of the file if the formatter should ignore it.
 
+Xcode project files
+-------------
+
+Projects in Xcode's JSON format (`project.xcproj` inside the `.xcodeproj`) are checked and formatted along with the source files, using `xcprojformatter` from Xcode 27.2 or later. It also validates the project, so a project file Xcode can't read fails the check. To format one project file, run `format-xcproj-file.sh <path>/project.xcproj`, or add `--dry-run` to print the result instead. Projects still in the `project.pbxproj` format are left alone.
+
 Installation for Pull Request Validation
 -------------
 

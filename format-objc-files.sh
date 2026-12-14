@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # format-objc-files.sh
-# Formats Objective-C files in place.
+# Formats Objective-C, Swift and Xcode project.xcproj files in place.
 # Copyright 2015 Square, Inc
 #
 # Default behavior: formats staged Objective-C files, but doesn't stage these changes.
@@ -24,7 +24,8 @@ else
 fi
 
 objc_files=$(objc_files_to_format "$optional_base_sha")
-[ -z "$objc_files" ] && exit 0
+xcproj_files=$(xcproj_files_to_format "$optional_base_sha")
+[ -z "$objc_files" ] && [ -z "$xcproj_files" ] && exit 0
 
 function format_objc() {
   for file in $objc_files; do
@@ -38,6 +39,18 @@ function format_objc() {
         echo -e "\tFailed to format $file"
         exit 1
 	fi
+  done
+  for file in $xcproj_files; do
+    if "$DIR"/format-xcproj-file.sh "$file"; then
+        echo "Formatted $file"
+        if [ "$stage_flag" -eq 1 ]; then
+            git add "$file"
+            echo -e "\tStaged $file"
+        fi
+    else
+        echo -e "\tFailed to format $file"
+        exit 1
+    fi
   done
 }
 

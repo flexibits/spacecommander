@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # format-objc-files-in-repo.sh
-# Formats all the Objective-C files in the repo in place.
+# Formats all the Objective-C, Swift and Xcode project.xcproj files in the repo in place.
 # Copyright 2015 Square, Inc
 
 set -ex
@@ -13,9 +13,11 @@ DIR=$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )
 source "$DIR"/lib/common-lib.sh
 
 objc_files=$(all_valid_objc_files_in_repo)
-[ -z "$objc_files" ] && exit 0
+xcproj_files=$(all_valid_xcproj_files_in_repo)
+[ -z "$objc_files" ] && [ -z "$xcproj_files" ] && exit 0
 
-echo -e "$objc_files" | xargs -I CMD -P 10 "$DIR"/format-objc-file.sh CMD || fail=yes
+[ -z "$objc_files" ] || echo -e "$objc_files" | xargs -I CMD -P 10 "$DIR"/format-objc-file.sh CMD || fail=yes
+[ -z "$xcproj_files" ] || echo -e "$xcproj_files" | xargs -I CMD -P 10 "$DIR"/format-xcproj-file.sh CMD || fail=yes
 
 [ -z "$fail" ] || exit 1
 
